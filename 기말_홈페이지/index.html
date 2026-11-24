@@ -3,12 +3,125 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>기말 홈페이지</title>
+    <title>자취생 레시피 위키</title>
+    <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <main>
-      <h1>기말 홈페이지</h1>
-      <p>기말 홈페이지를 준비 중입니다.</p>
+    <header>
+      <div class="wrap top">
+        <button class="brand" type="button" onclick="showPage('home')">자취생 레시피 위키</button>
+        <nav aria-label="주 메뉴">
+          <button id="nav-list" data-needs-recipes disabled onclick="showPage('list')">레시피 찾기</button>
+          <button id="nav-find" data-needs-recipes disabled onclick="showPage('find')">재료로 찾기</button>
+          <button id="nav-random" data-needs-recipes disabled onclick="openRandom()">랜덤 추천</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="load-status" id="load-status">
+        <p id="status" role="status">레시피를 불러오는 중이에요.</p>
+        <button class="secondary" id="retry" onclick="loadRecipes()" hidden>다시 불러오기</button>
+      </div>
+      <noscript>레시피를 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+
+      <section class="page" id="home">
+        <div class="hero">
+          <div class="hero-copy">
+            <h1 tabindex="-1">집에 있는 재료로<br>오늘의 한 끼</h1>
+            <p>혼자 먹는 날을 위한 1인분 레시피를 모았어요.</p>
+            <button class="primary" data-needs-recipes disabled onclick="showPage('list')">전체 레시피 보기 →</button>
+          </div>
+          <button class="cover" id="cover" onclick="showRecipe(0)" hidden>
+            <img id="cover-photo" alt="">
+            <span class="cover-caption">
+              <strong id="cover-name"></strong>
+              <span id="cover-time"></span>
+            </span>
+          </button>
+        </div>
+        <div id="home-recipes" hidden>
+          <h2 class="section-title">한 끼 레시피</h2>
+          <div class="cards" id="home-cards"></div>
+        </div>
+      </section>
+
+      <section class="page" id="list" hidden>
+        <h1 tabindex="-1">레시피 찾기</h1>
+        <label class="search-label" for="recipe-query">요리 이름</label>
+        <input class="search" type="search" id="recipe-query" placeholder="예: 볶음밥" oninput="findByName()">
+        <p id="list-count" class="result-summary" role="status"></p>
+        <div class="cards" id="all-cards"></div>
+      </section>
+
+      <section class="page" id="find" hidden>
+        <h1 tabindex="-1">재료로 찾기</h1>
+        <p class="intro">고른 재료가 모두 들어가는 요리를 찾아요.</p>
+        <div class="ingredient-search">
+          <form class="filters" onsubmit="findRecipes(); return false">
+            <label class="search-label" for="ingredient-query">재료 이름 또는 초성</label>
+            <input class="search" type="search" id="ingredient-query" placeholder="예: 달걀, ㄱ" oninput="filterIngredients()">
+            <fieldset>
+              <legend>내가 가진 재료</legend>
+              <div id="choices"></div>
+              <p id="ingredient-empty" class="meta" hidden>일치하는 재료가 없어요.</p>
+            </fieldset>
+            <button class="primary" type="submit">찾기</button>
+          </form>
+          <div class="ingredient-results">
+            <h2>검색 결과</h2>
+            <p id="result-count" class="result-summary" role="status">재료를 고르고 찾기를 눌러 주세요.</p>
+            <div class="cards" id="results"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="random" hidden>
+        <h1 tabindex="-1">랜덤 추천 레시피</h1>
+        <div class="difficulty">
+          <label for="random-level">요리 난이도</label>
+          <select id="random-level" onchange="pickRandom()">
+            <option value="">모든 난이도</option>
+            <option>초간단</option>
+            <option>간단</option>
+            <option>평범</option>
+            <option>어려움</option>
+            <option>고수</option>
+          </select>
+        </div>
+        <p class="result-summary" id="random-status" role="status"></p>
+        <div class="feature" id="random-feature">
+          <img id="random-photo" alt="">
+          <div>
+            <p class="meta" id="random-time"></p>
+            <h2 id="random-name"></h2>
+            <p id="random-note"></p>
+            <div class="actions">
+              <button class="primary" onclick="showRecipe(randomIndex)">레시피 보기 →</button>
+              <button class="secondary" id="again" onclick="pickRandom()">다시 추천받기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="detail" hidden>
+        <button class="text-button back" onclick="goBack()">← 돌아가기</button>
+        <div class="feature">
+          <img id="detail-photo" alt="">
+          <div>
+            <p class="meta" id="detail-time"></p>
+            <h1 id="detail-name" tabindex="-1"></h1>
+            <p id="detail-note"></p>
+          </div>
+        </div>
+        <div class="method">
+          <div><h2>재료와 분량</h2><ul id="amounts"></ul></div>
+          <div><h2>만드는 순서</h2><ol id="steps"></ol></div>
+        </div>
+      </section>
     </main>
+    <footer class="wrap">자취생 레시피 위키 <span>버전 0.2</span></footer>
+    <script src="wiki.js"></script>
+    <script src="sheets.js"></script>
   </body>
 </html>
