@@ -1,5 +1,6 @@
 let recipes = [];
 let recipeOrder = [];
+let listReady = false;
 let currentPage = "home";
 let previousPage = "home";
 let previousButton = null;
@@ -14,6 +15,12 @@ function showPage(id) {
   byId(currentPage).hidden = true;
   byId(id).hidden = false;
   currentPage = id;
+
+  // 전체 목록은 처음 열 때 한 번 만든다.
+  if (id == "list" && !listReady) {
+    findByName();
+    listReady = true;
+  }
 
   for (let button of document.querySelectorAll("nav button")) {
     button.className = "";
@@ -60,6 +67,7 @@ function addCard(container, index) {
   card.className = "card";
   card.onclick = function () { showRecipe(index); };
   let photo = document.createElement("img");
+  if (container.id != "home-cards") photo.loading = "lazy";
   setPhoto(photo, recipe, "");
   card.appendChild(photo);
   addText(card, "strong", recipe.name);
@@ -100,7 +108,6 @@ function startWiki() {
   for (let button of document.querySelectorAll("[data-needs-recipes]")) {
     button.disabled = false;
   }
-  findByName();
   filterIngredients();
 }
 
@@ -112,16 +119,14 @@ function findByName() {
   let query = searchText(byId("recipe-query").value);
   let results = byId("all-cards");
   results.textContent = "";
-  let count = 0;
   for (let index of recipeOrder) {
     if (searchText(recipes[index].name).indexOf(query) != -1) {
       addCard(results, index);
-      count++;
     }
   }
 
-  byId("list-count").textContent = "총 " + count + "가지 요리";
-  if (count == 0) byId("list-count").textContent = "일치하는 레시피가 없어요.";
+  let count = results.children.length;
+  byId("list-count").textContent = count ? "총 " + count + "가지 요리" : "일치하는 레시피가 없어요.";
 }
 
 function initials(text) {
@@ -150,32 +155,27 @@ function filterIngredients() {
 }
 
 function findRecipes() {
-  let selected = [];
-  for (let box of document.querySelectorAll("#choices input")) {
-    if (box.checked) selected.push(box.value);
-  }
+  let selected = document.querySelectorAll("#choices input:checked");
   let results = byId("results");
   results.textContent = "";
   if (selected.length == 0) {
     byId("result-count").textContent = "재료를 한 가지 이상 골라 주세요.";
     return;
   }
-  let count = 0;
   for (let index of recipeOrder) {
     let matches = true;
-    for (let name of selected) {
-      if (recipes[index].ingredients.indexOf(name) == -1) {
+    for (let box of selected) {
+      if (recipes[index].ingredients.indexOf(box.value) == -1) {
         matches = false;
         break;
       }
     }
     if (matches) {
       addCard(results, index);
-      count++;
     }
   }
-  byId("result-count").textContent = count + "가지 요리";
-  if (count == 0) byId("result-count").textContent = "고른 재료를 모두 쓰는 레시피가 없어요.";
+  let count = results.children.length;
+  byId("result-count").textContent = count ? count + "가지 요리" : "고른 재료를 모두 쓰는 레시피가 없어요.";
 }
 
 function fillFeature(page, recipe) {
@@ -184,11 +184,6 @@ function fillFeature(page, recipe) {
   byId(page + "-time").textContent = mealTime(recipe) + (recipe.difficulty ? " · " + recipe.difficulty : "");
   byId(page + "-note").textContent = recipe.note;
   byId(page + "-note").hidden = !recipe.note;
-}
-
-function openRandom() {
-  pickRandom();
-  showPage("random");
 }
 
 function pickRandom() {
