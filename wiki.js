@@ -79,7 +79,7 @@ function startWiki() {
   let names = [];
   for (let i = 0; i < recipes.length; i++) {
     recipeOrder.push(i);
-    if (i < 3) addCard(byId("home-cards"), i);
+    if (i > 0 && i <= 3) addCard(byId("home-cards"), i);
     for (let name of recipes[i].ingredients) {
       if (names.indexOf(name) == -1) names.push(name);
     }
@@ -103,7 +103,7 @@ function startWiki() {
   byId("cover-name").textContent = recipes[0].name;
   byId("cover-time").textContent = mealTime(recipes[0]) + " →";
   byId("cover").hidden = false;
-  byId("home-recipes").hidden = false;
+  byId("home-recipes").hidden = recipes.length == 1;
   byId("load-status").hidden = true;
   for (let button of document.querySelectorAll("[data-needs-recipes]")) {
     button.disabled = false;
@@ -147,11 +147,30 @@ function filterIngredients() {
   let query = searchText(byId("ingredient-query").value);
   let matches = 0;
   for (let label of byId("choices").children) {
-    let name = searchText(label.firstElementChild.value);
-    label.hidden = name.indexOf(query) == -1 && initials(name).indexOf(query) != 0;
-    if (!label.hidden) matches++;
+    let box = label.firstElementChild;
+    let name = searchText(box.value);
+    let matchesQuery = name.indexOf(query) != -1 || initials(name).indexOf(query) == 0;
+    label.hidden = !matchesQuery && !box.checked;
+    if (matchesQuery) matches++;
   }
   byId("ingredient-empty").hidden = matches > 0;
+}
+
+function updateSelectedIngredients() {
+  let count = document.querySelectorAll("#choices input:checked").length;
+  byId("selected-count").textContent = "선택한 재료 " + count + "개";
+  byId("clear-ingredients").disabled = count == 0;
+  filterIngredients();
+}
+
+function clearIngredients() {
+  for (let box of document.querySelectorAll("#choices input:checked")) {
+    box.checked = false;
+  }
+  updateSelectedIngredients();
+  byId("results").textContent = "";
+  byId("result-count").textContent = "재료를 고르고 찾기를 눌러 주세요.";
+  byId("ingredient-query").focus();
 }
 
 function findRecipes() {
@@ -175,7 +194,10 @@ function findRecipes() {
     }
   }
   let count = results.children.length;
-  byId("result-count").textContent = count ? count + "가지 요리" : "고른 재료를 모두 쓰는 레시피가 없어요.";
+  let names = [];
+  for (let box of selected) names.push(box.value);
+  let summary = count ? count + "가지 요리" : "일치하는 레시피가 없어요.";
+  byId("result-count").textContent = names.join(" · ") + " / " + summary;
 }
 
 function fillFeature(page, recipe) {
